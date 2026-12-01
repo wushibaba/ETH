@@ -1,0 +1,26 @@
+# Python runtime/cache files
+__pycache__/
+*.py[cod]
+.vscode/
+data/*.db
+data/*.db-shm
+data/*.db-wal
+
+# Nsing Technologies SDK is third-party licensed material; keep the local SDK out of Git
+vendor/N32H49x_Library/
+
+# Keil generated output and per-user IDE state
+**/Objects/
+**/Listings/
+*.uvoptx
+*.uvguix.*
+*.bak
+*.o
+*.d
+*.axf
+*.map
+*.lst
+*.log
+
+# Local debug script embeds this machine's absolute workspace path
+vendor/N32H49x_Library/projects/n32h49x_EVAL/examples/ETH/Modbus_TCP/MDK-ARM/eth_diag.ini

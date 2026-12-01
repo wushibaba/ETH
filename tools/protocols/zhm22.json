@@ -1,0 +1,80 @@
+{
+  "id": "zhm22",
+  "name": "中恒 ZHM22 DC-ATS",
+  "default_port": 8081,
+  "unit_min": 1,
+  "unit_max": 247,
+  "poll_blocks": [
+    { "start": 4352, "count": 57, "key": "modules" },
+    { "start": 4608, "count": 8, "key": "module_status" },
+    { "start": 5120, "count": 14, "key": "alarms" },
+    { "start": 8704, "count": 59, "key": "dc_and_branches" },
+    { "start": 20480, "count": 3, "key": "settings" }
+  ],
+  "modules": {
+    "count_address": 4352,
+    "first_address": 4353,
+    "count": 8,
+    "stride": 7,
+    "fields": [
+      { "key": "output_voltage", "name": "输出电压", "unit": "V", "scale": 0.1 },
+      { "key": "output_current", "name": "输出电流", "unit": "A", "scale": 0.1 },
+      { "key": "input_a_voltage", "name": "A 路输入电压", "unit": "V", "scale": 0.1 },
+      { "key": "input_b_voltage", "name": "B 路输入电压", "unit": "V", "scale": 0.1 },
+      { "key": "input_a_temperature", "name": "A 路输入温度", "unit": "°C", "scale": 0.1 },
+      { "key": "input_b_temperature", "name": "B 路输入温度", "unit": "°C", "scale": 0.1 },
+      { "key": "output_temperature", "name": "输出端温度", "unit": "°C", "scale": 0.1 }
+    ],
+    "status_address": 4608,
+    "status_count": 8,
+    "status_bits": [
+      { "key": "communication_fault", "name": "通讯故障", "bit": 0 },
+      { "key": "fault", "name": "模块故障", "bit": 1 },
+      { "key": "on", "name": "开机", "bit": 2 }
+    ]
+  },
+  "alarms": {
+    "first_address": 5120,
+    "fields": [
+      { "key": "load_overcurrent", "name": "负载总电流过流", "offset": 0 },
+      { "key": "branch_overcurrent", "name": "负载支路过流", "offset": 1, "bits": 12 },
+      { "key": "communication_faults", "name": "通信故障", "offset": 2, "bit_names": { "2": "直流霍尔", "3": "开入盒", "4": "开出预留", "6": "调压模块", "8": "温度预留" } },
+      { "key": "dc_faults", "name": "直流故障", "offset": 3, "bit_names": { "0": "直流输出过压", "1": "直流输出欠压", "2": "A 路输入过压", "3": "A 路输入欠压", "4": "B 路输入过压", "5": "B 路输入欠压" } },
+      { "key": "breaker_faults_1", "name": "开关故障 1", "offset": 4, "bit_names": { "0": "模块1 A路断路器", "1": "模块1 B路断路器", "2": "模块2 A路断路器", "3": "模块2 B路断路器", "4": "模块3 A路断路器", "5": "模块3 B路断路器", "6": "模块4 A路断路器", "7": "模块4 B路断路器", "8": "模块5 A路断路器", "9": "模块5 B路断路器", "10": "模块6 A路断路器", "11": "模块6 B路断路器", "12": "模块7 A路断路器", "13": "模块7 B路断路器", "14": "模块8 A路断路器", "15": "模块8 B路断路器" } },
+      { "key": "breaker_faults_2", "name": "开关故障 2", "offset": 5, "bit_names": { "0": "支路1断路器", "1": "支路2断路器", "2": "支路3断路器", "3": "支路4断路器", "4": "支路5断路器", "5": "支路6断路器", "6": "支路7断路器", "7": "支路8断路器", "8": "支路9断路器", "9": "支路10断路器", "10": "支路11断路器", "11": "支路12断路器", "12": "防雷断路器1", "13": "防雷开关1", "14": "防雷断路器2", "15": "防雷开关2" } },
+      { "key": "reserved", "name": "预留", "offset": 6, "count": 7 },
+      { "key": "system_faults", "name": "系统总故障", "offset": 13, "bit_names": { "0": "调压模块故障", "2": "直流故障", "5": "开关故障", "6": "系统故障" } }
+    ]
+  },
+  "dc": {
+    "first_address": 8704,
+    "fields": [
+      { "key": "source", "name": "当前供电源", "unit": "", "offset": 0, "enum": { "0": "A路", "1": "B路" } },
+      { "key": "bus_voltage", "name": "直流输出母线电压", "unit": "V", "offset": 1, "scale": 0.1 },
+      { "key": "load_rate", "name": "负载带载率", "unit": "%", "offset": 2, "scale": 0.1 },
+      { "key": "input_a_voltage", "name": "直流 A 路输入电压", "unit": "V", "offset": 3, "scale": 0.1 },
+      { "key": "input_b_voltage", "name": "直流 B 路输入电压", "unit": "V", "offset": 4, "scale": 0.1 },
+      { "key": "rated_power", "name": "调压模块额定功率", "unit": "kW", "offset": 5, "scale": 0.1 },
+      { "key": "branch_count", "name": "负载支路数", "unit": "", "offset": 6 },
+      { "key": "total_current", "name": "负载总电流", "unit": "A", "offset": 7, "scale": 0.1 },
+      { "key": "total_power", "name": "负载总功率", "unit": "kW", "offset": 8, "scale": 0.1 },
+      { "key": "total_energy", "name": "负载总电能", "unit": "kWh", "offset": 9, "pair": true }
+    ],
+    "branch_first_address": 8715,
+    "branch_count": 12,
+    "branch_stride": 4,
+    "branch_fields": [
+      { "key": "current", "name": "电流", "unit": "A", "offset": 0, "scale": 0.1 },
+      { "key": "power", "name": "功率", "unit": "kW", "offset": 1, "scale": 0.1 },
+      { "key": "energy", "name": "电能", "unit": "kWh", "offset": 2, "pair": true }
+    ]
+  },
+  "settings": {
+    "first_address": 20480,
+    "fields": [
+      { "key": "output_voltage_setpoint", "name": "调压模块输出电压设定", "unit": "V", "offset": 0, "scale": 0.1, "min": 5400, "max": 5940, "raw_unit": "0.1V" },
+      { "key": "preferred_source", "name": "优先工作路切换", "unit": "", "offset": 1, "enum": { "0": "A路", "1": "B路" }, "min": 0, "max": 1 },
+      { "key": "mode", "name": "自动/手动模式切换", "unit": "", "offset": 2, "enum": { "0": "自动", "1": "手动A路", "2": "手动B路" }, "min": 0, "max": 2 }
+    ]
+  }
+}

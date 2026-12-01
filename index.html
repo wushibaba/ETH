@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1118">
+  <title>动环监控台 · N32H497</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="fleet.css">
+  <link rel="stylesheet" href="fleet-controls.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="动环控制台首页">
+        <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 10v12L16 29 4 22V10L16 3Z"/><path d="M9 17h4l2-6 3 11 2-5h3"/></svg></span>
+        <span><strong>FIELD<span>LINK</span></strong><small>动环监控平台</small></span>
+      </a>
+
+      <div class="side-caption">工作区</div>
+      <nav class="nav-list" aria-label="主导航">
+        <a class="nav-item active" href="#overview"><span class="nav-icon">◫</span>运行总览</a>
+        <a class="nav-item" href="#points"><span class="nav-icon">⌁</span>遥测点位</a>
+        <a class="nav-item" href="#events"><span class="nav-icon">◷</span>事件记录 <i class="nav-count">3</i></a>
+      </nav>
+
+      <div class="side-caption device-caption">设备连接</div>
+      <section class="device-card">
+        <div class="device-head"><span class="device-glyph">▦</span><span class="device-title">实板连接配置</span></div>
+        <label class="field-label" for="device-ip">设备 IP 地址</label>
+        <div class="input-wrap"><span class="input-dot"></span><input id="device-ip" value="192.168.50.10" inputmode="decimal" aria-label="设备 IP 地址"></div>
+        <label class="field-label" for="device-profile">协议配置</label><select class="small-input" id="device-profile"><option value="zhm22" selected>中恒 ZHM22 DC-ATS</option><option value="legacy">旧版演示寄存器</option></select>
+        <div class="field-row"><div><label class="field-label" for="device-port">端口</label><input class="small-input" id="device-port" value="8081" inputmode="numeric"></div><div><label class="field-label" for="unit-id">Unit ID</label><input class="small-input" id="unit-id" value="1" inputmode="numeric"></div></div>
+        <button class="connect-btn" id="connect-btn"><span class="btn-icon">↗</span>连接设备</button>
+        <p class="connection-hint" id="connection-hint">配置实板 Modbus TCP 地址</p>
+      </section>
+
+      <div class="sidebar-bottom"><span class="avatar">OP</span><div><strong>本地操作员</strong><small>工程调试模式</small></div><button class="more-btn" aria-label="更多选项">···</button></div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar"><div class="breadcrumb"><span>设备管理</span><b>/</b><strong>运行总览</strong></div><div class="topbar-right"><span class="demo-badge" id="demo-badge"><i></i>等待数据</span><span class="top-divider"></span><span class="clock" id="clock">--:--:--</span><button class="icon-button" id="refresh-btn" title="立即刷新" aria-label="立即刷新">↻</button></div></header>
+
+      <section class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>ENVIRONMENTAL MONITORING</div><h1>运行总览<span class="heading-period">/</span><span class="heading-sub">实时动环数据</span></h1><p>集中查看环境状态、供电情况与告警信息。</p></div><div class="heading-actions"><span class="updated-label">最近更新 <strong id="updated-at">刚刚</strong></span><label class="poll-control" for="poll-interval">查询周期<select id="poll-interval"><option value="500">0.5 秒</option><option value="1000">1 秒</option><option value="2000" selected>2 秒</option><option value="5000">5 秒</option><option value="10000">10 秒</option></select></label><button class="outline-btn" id="pause-btn"><span>Ⅱ</span>暂停刷新</button></div></section>
+
+      <section class="status-strip" aria-label="设备状态">
+        <div class="status-primary"><span class="status-pulse"></span><div><strong id="system-state">正在连接设备</strong><small id="system-hint">采集器正在建立设备状态</small></div></div>
+        <div class="strip-divider"></div><div class="status-item"><span class="status-label">在线 / 总数</span><strong id="online-count">0 / 0</strong></div><div class="status-item"><span class="status-label">降级</span><strong id="degraded-count">0</strong></div><div class="status-item"><span class="status-label">离线</span><strong id="offline-count">0</strong></div><div class="status-item"><span class="status-label">暂停</span><strong id="paused-count">0</strong></div><div class="status-item"><span class="status-label">活动告警</span><strong id="alarm-count">0</strong></div><div class="status-item"><span class="status-label">采集周期</span><strong id="cycle-label">2 秒</strong></div>
+        <div class="strip-right"><span class="sample-icon">⌁</span><span id="network-state"><i class="amber-dot"></i>连接中</span><span id="sample-source">等待数据源</span></div>
+      </section>
+
+      <section class="panel fleet-panel" id="fleet">
+        <div class="panel-heading"><div><div class="panel-kicker">DEVICE FLEET</div><h2>设备群组 <span class="panel-subtitle" id="fleet-subtitle">等待设备</span></h2></div><div class="fleet-actions"><input id="device-filter" class="filter-input" placeholder="搜索设备" aria-label="搜索设备"><button class="outline-btn compact" id="add-sim-btn">＋ 模拟设备</button><button class="outline-btn compact" id="add-device-btn">＋ 设备</button></div></div>
+        <div class="fleet-grid" id="fleet-grid"><div class="fleet-loading">正在读取设备状态…</div></div>
+      </section>
+
+      <section class="metrics-grid" aria-label="环境与供电指标">
+        <article class="metric-card metric-temperature"><div class="metric-top"><span class="metric-title">环境温度</span><span class="metric-icon temp-icon">♨</span></div><div class="metric-value"><span id="temperature">24.6</span><small>°C</small></div><div class="metric-foot"><span class="trend up">↗ 0.3°</span><span>较上一小时</span><span class="metric-state normal">正常</span></div><div class="sparkline temp-spark"><svg viewBox="0 0 260 44" preserveAspectRatio="none"><path class="spark-fill" d="M0 32 C22 30 27 17 47 22S75 31 94 19 119 17 135 24 161 16 178 20 201 8 220 16 242 13 260 5V44H0Z"/><path class="spark-path" d="M0 32 C22 30 27 17 47 22S75 31 94 19 119 17 135 24 161 16 178 20 201 8 220 16 242 13 260 5"/></svg></div></article>
+        <article class="metric-card metric-humidity"><div class="metric-top"><span class="metric-title">环境湿度</span><span class="metric-icon humidity-icon">◌</span></div><div class="metric-value"><span id="humidity">56</span><small>%RH</small></div><div class="metric-foot"><span class="trend down">↘ 1%</span><span>较上一小时</span><span class="metric-state normal">正常</span></div><div class="sparkline humidity-spark"><svg viewBox="0 0 260 44" preserveAspectRatio="none"><path class="spark-fill" d="M0 14 C20 20 29 10 48 16S74 13 93 27 119 20 139 26 161 12 180 18 201 27 220 16 243 25 260 20V44H0Z"/><path class="spark-path" d="M0 14 C20 20 29 10 48 16S74 13 93 27 119 20 139 26 161 12 180 18 201 27 220 16 243 25 260 20"/></svg></div></article>
+        <article class="metric-card metric-power"><div class="metric-top"><span class="metric-title">市电输入</span><span class="metric-icon power-icon">ϟ</span></div><div class="metric-value"><span id="mains-voltage">220</span><small>V</small></div><div class="metric-foot"><span class="trend steady">— 稳定</span><span>交流输入电压</span><span class="metric-state normal">正常</span></div><div class="metric-bottom-line"><span>频率</span><strong id="mains-frequency">50.0 Hz</strong><span class="mini-bar"><i></i></span></div></article>
+        <article class="metric-card metric-battery"><div class="metric-top"><span class="metric-title">后备电池</span><span class="metric-icon battery-icon">▰</span></div><div class="metric-value"><span id="battery-voltage">27.2</span><small>V</small></div><div class="metric-foot"><span class="trend steady">↗ 充电中</span><span>电池组电压</span><span class="metric-state normal">正常</span></div><div class="battery-progress"><span><i id="battery-level"></i></span><strong id="battery-percent">86%</strong></div></article>
+      </section>
+
+      <section class="lower-grid">
+        <article class="panel points-panel" id="points"><div class="panel-heading"><div><div class="panel-kicker">LIVE TELEMETRY · <span id="selected-device-name">未选择设备</span></div><h2>遥测点位</h2></div><button class="text-button" id="view-all-btn">查看全部 <span>→</span></button></div>
+          <div class="trend-wrap"><div class="trend-heading"><strong>近 1 小时趋势</strong><span id="trend-meta">等待历史采样</span></div><canvas id="trend-chart" height="112" aria-label="温度和湿度趋势图"></canvas><div class="trend-legend"><span><i class="legend-temp"></i>温度 °C</span><span><i class="legend-humidity"></i>湿度 %RH</span></div></div>
+          <div class="table-wrap"><table><thead><tr><th>监测项目</th><th>当前值</th><th>状态</th><th>Modbus 地址</th><th>更新时间</th></tr></thead><tbody id="points-body"></tbody></table></div>
+          <div class="table-footer"><span class="table-live"><i></i><span id="points-live-label">采集中</span></span><span>功能码 FC04 · 输入寄存器</span></div>
+        </article>
+        <article class="panel alerts-panel" id="events"><div class="panel-heading"><div><div class="panel-kicker">EVENT CENTER</div><h2>告警与事件</h2></div><div class="event-actions"><span class="event-count" id="event-count">0 条</span><button class="icon-button subtle" id="threshold-settings-btn" title="告警阈值设置" aria-label="告警阈值设置">⚙</button></div></div>
+          <div class="alert-summary"><span class="alert-ring">!</span><div><strong><span id="pending-events">0</span> <small>条待确认</small></strong><span>最近 7 天事件</span></div><span class="summary-trend" id="active-events">0 <small>活动</small></span></div>
+          <div class="alert-list" id="alert-list"><div class="empty-events">正在读取事件…</div></div><button class="ack-button" id="ack-btn">确认选中设备告警 <span>✓</span></button>
+        </article>
+      </section>
+
+      <section class="panel zhm22-panel" id="zhm22-panel" hidden>
+        <div class="panel-heading"><div><div class="panel-kicker">中恒 ZHM22 · MODBUS TCP / FC03</div><h2>直流系统遥测 <span class="panel-subtitle">随机采样值 · 五段寄存器轮询</span></h2></div><span id="zhm22-sample-state" class="profile-state">等待采样</span></div>
+        <div class="zhm-summary" id="zhm22-summary"></div>
+        <div class="zhm-grid"><article class="zhm-subpanel"><h3>电源模块 <span>8 路</span></h3><div class="table-wrap"><table><thead><tr><th>模块</th><th>输出 V</th><th>输出 A</th><th>输入 A/B V</th><th>温度 A/B/输出</th><th>状态</th></tr></thead><tbody id="zhm22-modules"></tbody></table></div></article>
+        <article class="zhm-subpanel"><h3>告警与故障位</h3><div id="zhm22-alarms" class="alarm-bits"></div></article>
+        <article class="zhm-subpanel zhm-branches"><h3>负载支路 <span>12 路</span></h3><div class="table-wrap"><table><thead><tr><th>支路</th><th>电流 A</th><th>功率 kW</th><th>电能 kWh</th></tr></thead><tbody id="zhm22-branches"></tbody></table></div></article></div>
+        <article class="zhm-subpanel zhm-settings"><h3>可写设置 <span>FC06 · 写入后二次回读</span></h3><div id="zhm22-settings"></div></article>
+      </section>
+      <section class="panel register-panel" id="register-write"><div class="panel-heading"><div><div class="panel-kicker">MODBUS TCP · FC06 / FC16</div><h2>寄存器读写</h2></div><span class="write-note">目标设备：<strong id="write-target">未选择</strong> · 写入后验证回读</span></div>
+        <div class="register-controls"><label>单寄存器地址<input id="write-address" type="number" min="0" max="7" value="0"></label><label>写入值<input id="write-value" type="number" min="0" max="65535" value="1"></label><button id="write-btn" class="write-btn">FC06 写入 <span>→</span></button><span id="write-result" class="write-result">地址 0 确认告警；地址 1–5 控制遥测模拟值</span></div>
+        <div class="register-controls multi-write-controls"><label>批量起始地址<input id="multi-address" type="number" min="0" max="5" value="1"></label><label class="multi-values-label">连续写入值<input id="multi-values" type="text" inputmode="numeric" value="275,650,1" aria-describedby="multi-write-help"><small id="multi-write-help">英文逗号分隔；地址 1 温度×10，2 湿度×10，3 烟雾，4 水浸，5 门磁</small></label><button id="multi-write-btn" class="write-btn">FC16 批量写入 <span>→</span></button><span id="multi-write-result" class="write-result">例：起始地址 1，写入 275,650,1</span></div>
+      </section>
+
+      <section class="panel export-panel"><div><div class="panel-kicker">DATA EXPORT</div><h2>历史数据导出</h2><p>本地保存最近 7 天采样和事件，按设备与时间范围下载 CSV。</p></div><div class="export-controls"><label>导出设备<select id="export-device"><option value="all">全部设备</option></select></label><label>时间范围<select id="export-range"><option value="3600">最近 1 小时</option><option value="86400" selected>最近 24 小时</option><option value="604800">最近 7 天</option></select></label><button id="export-telemetry" class="outline-btn">导出遥测 CSV</button><button id="export-events" class="outline-btn">导出事件 CSV</button></div></section>
+
+      <footer class="page-footer"><span>FIELDLINK <i>·</i> 动环设备监控</span><span>Modbus TCP <b>•</b> Unit ID 1 <b>•</b> <span id="source-label">本地模拟数据</span></span></footer>
+    </main>
+  </div>
+  <dialog id="device-dialog" class="device-dialog"><form method="dialog" id="device-form"><div class="panel-kicker">DEVICE SETUP</div><h2>添加设备</h2><label>设备类型<select id="new-device-kind"><option value="simulated">模拟设备</option><option value="real">Modbus TCP 真实设备</option></select></label><label>协议配置<select id="new-device-profile"><option value="zhm22">中恒 ZHM22 DC-ATS</option><option value="legacy">旧版演示寄存器</option></select></label><label>设备名称<input id="new-device-name" maxlength="48" required value="模拟机房设备"></label><div class="new-real-fields" id="new-real-fields"><label>主机/IP<input id="new-device-host" value="192.168.50.10"></label><div class="field-row"><label>端口<input id="new-device-port" type="number" min="1" max="65535" value="8081"></label><label>Unit ID<input id="new-device-unit" type="number" min="1" max="247" value="1"></label></div></div><div class="dialog-actions"><button type="button" class="outline-btn" id="device-cancel">取消</button><button type="submit" class="write-btn" id="device-submit">添加设备</button></div></form></dialog>
+  <dialog id="threshold-dialog" class="device-dialog"><form id="threshold-form"><div class="panel-kicker">ALARM THRESHOLDS</div><h2>告警阈值</h2><p class="dialog-hint">阈值在所有设备上应用；烟雾、水浸和门磁按设备状态触发。</p><label>温度上限 °C<input id="threshold-temperature" type="number" min="1" max="100" step="0.5"></label><label>湿度上限 %RH<input id="threshold-humidity" type="number" min="1" max="100" step="1"></label><label>电池电压下限 V<input id="threshold-battery" type="number" min="1" max="60" step="0.1"></label><div class="dialog-actions"><button type="button" class="outline-btn" id="threshold-cancel">取消</button><button type="submit" class="write-btn">保存阈值</button></div></form></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

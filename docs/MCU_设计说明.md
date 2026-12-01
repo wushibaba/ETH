@@ -12,14 +12,14 @@
 N32H497 MAC/DMA ─ RMII ─ YT8512H ─ 网线 ─ PC
 ```
 
-Keil 工程：`vendor/N32H49x_Library/projects/n32h49x_EVAL/examples/ETH/Modbus_TCP/MDK-ARM/MSP_Board_Modbus.uvprojx`。
+Keil 工程生成脚本：[`mcu/scripts/Generate-KeilProject.ps1`](../mcu/scripts/Generate-KeilProject.ps1)。生成后打开本机的 `mcu/N32H497_ETH.uvprojx`。项目维护的 Modbus TCP 应用代码位于 [`mcu/app/modbus_tcp.c`](../mcu/app/modbus_tcp.c)。工程引用本机 `vendor/N32H49x_Library/` 中的 N32 官方启动/外设文件、ETH 示例和 LwIP；SDK 未纳入 Git，依赖获取和使用说明见 [`mcu/README.md`](../mcu/README.md)。
 
 ## 程序结构
 
-- `src/main.c`：初始化网卡和 Modbus 服务；主循环轮询网卡输入、处理 LwIP 超时，并调用 `ModbusSim_Process()`。
-- `src/n32h49x_it.c`：SysTick 提供 1ms 节拍，仅调用 `ModbusSim_Tick1ms()` 设置采样标志。
-- `src/modbus_tcp.c`：解析 Modbus TCP MBAP/PDU、提供 ZHM22 稀疏寄存器映射、FC03/FC06 处理及随机遥测快照。
-- `bsp/bsp_eth.c` 与 `bsp/ethernetif.c`：MAC/DMA、RMII/PHY 初始化和 LwIP 网卡接口。
+- `mcu/app/modbus_tcp.c` / `mcu/app/modbus_tcp.h`：本项目 Modbus TCP 应用源码；包含寄存器读写、FC03/FC06、MBAP/PDU 处理和随机遥测快照，并有分段中文注释。
+- SDK 示例 `vendor/N32H49x_Library/projects/n32h49x_EVAL/examples/ETH/Modbus_TCP/src/main.c`：初始化网卡和 Modbus 服务；主循环轮询网卡输入、处理 LwIP 超时，并调用 `ModbusSim_Process()`。
+- SDK 示例 `.../src/n32h49x_it.c`：SysTick 提供 1ms 节拍，仅调用 `ModbusSim_Tick1ms()` 设置采样标志。
+- SDK 示例 `.../bsp/bsp_eth.c` 与 `.../bsp/ethernetif.c`：MAC/DMA、RMII/PHY 初始化和 LwIP 网卡接口。
 
 周期性随机数据生成在主循环执行，避免在 SysTick 中断里做浮点运算、网络访问或阻塞。寄存器表用静态数组保存；每秒更新一组相互协调的数据，固定模块数 8、支路数 12，故障位保持低概率随机触发。写入的三个设定值保存在 RAM，掉电后恢复默认值。
 
@@ -57,17 +57,20 @@ FC06 仅允许以下设置：
 
 ## 验收方式
 
-使用 Keil 命令行构建当前工程（仓库根目录下执行）：
+使用独立 Keil 工程进行构建（仓库根目录下执行）：
 
 ```powershell
-Set-Location vendor/N32H49x_Library/projects/n32h49x_EVAL/examples/ETH/Modbus_TCP/MDK-ARM
-& 'C:/Keil_v5/UV4/uVision.com' -r project.uvprojx -t'N32H49X' -j0 -o'keil_zhm22_build.log'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'mcu/scripts/Generate-KeilProject.ps1'
+& 'C:/Keil_v5/UV4/uVision.com' -r 'mcu/N32H497_ETH.uvprojx' -t'N32H49X' -j0 -o'mcu/keil_zhm22_build.log'
 ```
 
-下载使用 Keil 已配置的 CMSIS-DAP 与 N32H49x Flash 算法，不使用拖放 HEX。当前 SWD 频率已设为 1 MHz（`project.uvoptx`）：10 MHz 曾在擦除后报 `RDDI-DAP Error`，降至 1 MHz 后完成写入和 Verify：
+2026-12-01，本工作区运行 Keil/ArmClang 6.16 编译独立工程：0 个错误、307 条警告。警告来自官方 SDK、LwIP 和项目既有 C 语言模式/填充检查；本次新增中文注释未产生编译错误。输出 `mcu/Objects/N32H497_ZHM22.hex` 与 `.axf`。板子已由用户取走，本次未烧录也未做新的实板通信验收。
+
+本次整理后使用新工程编译通过；板子已不在手边，未使用新工程重新烧录。此前实板烧录使用 SDK 示例目录中的 Keil 工程和 CMSIS-DAP，SWD 频率设为 1 MHz：10 MHz 曾在擦除后报 `RDDI-DAP Error`，降至 1 MHz 后完成写入和 Verify。未来重新下载时请在 Keil Debug 中选 CMSIS-DAP，并设置 SWD 为 1 MHz：
 
 ```powershell
-& 'C:/Keil_v5/UV4/uVision.com' -f project.uvprojx -t'N32H49X' -j0 -o'keil_zhm22_flash.log'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'mcu/scripts/Generate-KeilProject.ps1'
+& 'C:/Keil_v5/UV4/uVision.com' -f 'mcu/N32H497_ETH.uvprojx' -t'N32H49X' -j0 -o'mcu/keil_zhm22_flash.log'
 ```
 
 以下载日志中的 `Programming Done. Verify OK.` 作为烧录与校验成功的依据。PC 上启动隐藏后台网页服务：
@@ -79,3 +82,4 @@ python tools/start_background.py --device 192.168.50.10 --modbus-port 8081 --uni
 随后运行 `python tools/acceptance_zhm22.py --host 192.168.50.10 --port 8081 --unit 1`。验收会读取五块、检查异常码、非法地址和畸形 MBAP，并暂时写三项参数后在 `finally` 中还原原值。若读写失败，先检查板端固件/端口、网线链路、PC 与板端网段及 Unit ID。协议及解码器单测运行方式：`python -m unittest discover -s tests -v`。
 
 2026-12-01 使用 Keil/ArmClang 从现有工程重新构建：0 个编译/链接错误，307 条 SDK/标准相关警告。Keil 生成 `Objects/MSP_Board_Modbus.hex`，并另存为 `Objects/MSP_Board_ZHM22_Keil.hex`；旧 HEX 留存为 `Objects/MSP_Board_Modbus_preZHM22.hex`。拖放 HEX 后 DAPLink 一度枚举为 Windows USB 错误码 43；断电 10 秒恢复后，Keil 10 MHz SWD 可擦除但写入报 `RDDI-DAP Error`。将 SWD 降为 1 MHz 后，`keil_zhm22_flash_1mhz.log` 记录 `Erase Done. Programming Done. Verify OK.`，退出码 0。实板 `192.168.50.10:8081, Unit ID 1` 已通过 `tools/acceptance_zhm22.py` 全量验收：五块 FC03 数据读取、三个 FC06 设置写入/读回/恢复、异常码 01/02/03、错误 Unit ID、畸形 MBAP、错误 IP 与端口。隐藏网页在 `127.0.0.1:8000` 返回 HTTP 200，API 报实板在线并读出 8 个模块、12 个支路；2 秒间隔两次遥测值有变化。网页 API 对 `0x5000` 临时写入 5710、回读确认后恢复原值 5600。
+

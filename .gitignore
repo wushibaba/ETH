@@ -22,5 +22,9 @@ vendor/N32H49x_Library/
 *.lst
 *.log
 
+# Generated locally from the separately licensed N32 Keil example project
+mcu/N32H497_ETH.uvprojx
+
 # Local debug script embeds this machine's absolute workspace path
 vendor/N32H49x_Library/projects/n32h49x_EVAL/examples/ETH/Modbus_TCP/MDK-ARM/eth_diag.ini
+

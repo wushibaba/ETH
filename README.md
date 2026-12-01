@@ -49,11 +49,11 @@ MCU 服务仅实现 FC03（读保持寄存器）与 FC06（写单个保持寄存
 
 ## Keil 工程
 
-Keil 工程：`vendor/N32H49x_Library/projects/n32h49x_EVAL/examples/ETH/Modbus_TCP/MDK-ARM/MSP_Board_Modbus.uvprojx`。
+MCU 工程说明与生成脚本见 [`mcu/README.md`](mcu/README.md) 和 [`Generate-KeilProject.ps1`](mcu/scripts/Generate-KeilProject.ps1)。准备本机 N32 SDK 后运行该脚本，即会生成可在 Keil 打开的 `mcu/N32H497_ETH.uvprojx`；展开 **Application - ZHM22 Modbus TCP** 组可阅读协议处理源码 [`mcu/app/modbus_tcp.c`](mcu/app/modbus_tcp.c)。
 
-ZHM22 固件 HEX：`vendor/N32H49x_Library/projects/n32h49x_EVAL/examples/ETH/Modbus_TCP/MDK-ARM/Objects/MSP_Board_ZHM22_Keil.hex`。工程基于 N32H49x 官方外设库和 LwIP 2.2.0，当前固件采用无 RTOS 的 `NO_SYS` 主循环。详情见 [MCU 程序设计说明](docs/MCU_设计说明.md)。
+工程引用本机的 N32 官方库、板级 ETH 示例和 LwIP 源文件；这些文件有厂商/第三方版权声明，因此不会提交到 Git。首次克隆后按 [MCU 工程说明](mcu/README.md) 获取 SDK 并放到 `vendor/N32H49x_Library/`，再用 Keil 打开新工程。
 
-GitHub 版本不包含 `vendor/N32H49x_Library/` 和从该 SDK 构建的 HEX。该 SDK 文件内的 Nsing Technologies 版权声明限制复制和再分发；需从你已获授权的官方 SDK 来源取得，并放回上述本地路径后，才能在 Keil 中完整构建/烧录。
+此前实板烧录验证使用的 HEX 位于本机 SDK 工程的 `Objects/MSP_Board_ZHM22_Keil.hex`。仓库不提交 HEX；新独立工程构建时会在 `mcu/Objects/N32H497_ZHM22.hex` 生成文件。固件基于 N32H49x 外设库和 LwIP 2.2.0，采用无 RTOS 的 `NO_SYS` 主循环。详情见 [MCU 程序设计说明](docs/MCU_设计说明.md)。
 
 ## 本机接口
 
